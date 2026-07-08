@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="STL2STEP — Convert STL mesh files to accurate analytic STEP B-rep files in your browser. Free, private, no upload.">
+  <title>STL2STEP — STL to STEP Converter</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <h1>STL<span>2</span>STEP</h1>
+      <span class="tagline">Mesh → analytic B-rep</span>
+      <span class="badge" id="build-badge"></span>
+    </div>
+  </header>
+
+  <main>
+    <div class="viewport-wrap">
+      <div id="drop-zone">
+        <canvas id="viewport"></canvas>
+        <div id="drop-hint">
+          <div class="drop-icon">↑</div>
+          <p><strong>Drop an STL file here</strong><br>or click anywhere to browse</p>
+        </div>
+        <input type="file" id="file-input" accept=".stl" hidden>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="panel">
+        <h2>Model</h2>
+        <p id="mesh-info">No file loaded</p>
+      </div>
+
+      <div class="panel">
+        <h2>Convert</h2>
+        <button class="btn btn-primary" id="convert-btn" disabled>
+          Convert to STEP
+        </button>
+        <div id="progress-panel" class="hidden">
+          <div class="progress-track"><div id="progress-bar"></div></div>
+          <span id="progress-label">Processing…</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Options</h2>
+        <div class="field">
+          <label>
+            <span>Crease angle (°)</span>
+            <span id="crease-angle-val">30</span>
+          </label>
+          <input type="range" id="crease-angle" min="5" max="60" value="30" step="1">
+        </div>
+        <div class="field">
+          <label for="step-schema">STEP schema</label>
+          <select id="step-schema">
+            <option value="AP214" selected>AP214 (recommended)</option>
+            <option value="AP203">AP203 (legacy CAD)</option>
+          </select>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="wireframe-toggle">
+          Show wireframe
+        </label>
+      </div>
+
+      <div class="note">
+        All processing runs locally in your browser — your files never leave your device.
+        The first conversion downloads the OpenCASCADE engine (~25 MB) and caches it for instant reuse.
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+  STL2STEP uses <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a> (MIT)
+  and <a href="https://github.com/donalffons/opencascade.js" target="_blank" rel="noopener">OpenCASCADE.js</a> (LGPL).
+  </footer>
+
+  <div id="load-error"></div>
+
+  <script>
+    function showLoadError(detail) {
+      const box = document.getElementById('load-error');
+      if (!box || box.style.display !== 'none') return;
+      box.style.display = 'block';
+      const onFile = location.protocol === 'file:';
+      let msg = 'A script failed to load.\n\n';
+      if (onFile) {
+        msg += 'You opened this page via file://. GitHub Pages and local dev need HTTP.\n\n';
+        msg += 'Run: python -m http.server 8080\nThen open http://localhost:8080\n\n';
+      } else {
+        msg += 'Check your internet connection and that CDN hosts are reachable.\n\n';
+      }
+      msg += 'Detail: ' + detail;
+      box.textContent = msg;
+    }
+    window.addEventListener('error', e => {
+      showLoadError((e.message || e.type) + (e.filename ? '\n' + e.filename + ':' + e.lineno : ''));
+    });
+    window.addEventListener('unhandledrejection', e => {
+      showLoadError(e.reason?.message || String(e.reason));
+    });
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
